@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>QR da Sala | Gerador de QR Code</title>
+
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+
+</head>
+
+
+<body>
+
+    <main class="container">
+
+        <header class="header">
+
+            <div class="logo">
+                QR<span>+</span>
+            </div>
+
+            <p class="subtitle">
+                Gerenciamento de QR Codes
+            </p>
+
+        </header>
+
+
+        <section class="problem-section">
+
+            <h2>
+                Gerar QR Code da sala
+            </h2>
+
+            <p class="instruction">
+                Informe o identificador da sala para gerar
+                o acesso direto ao formulário.
+            </p>
+
+
+            <!-- Identificação da sala -->
+
+            <div class="description-container">
+
+                <label for="sala-id">
+                    ID da sala
+                </label>
+
+                <input
+                    type="number"
+                    id="sala-id"
+                    min="1"
+                    placeholder="Ex.: 1"
+                >
+
+            </div>
+
+
+            <!-- Nome da sala -->
+
+            <div class="description-container">
+
+                <label for="sala-nome">
+                    Nome da sala
+                </label>
+
+                <input
+                    type="text"
+                    id="sala-nome"
+                    placeholder="Ex.: Sala 204"
+                >
+
+            </div>
+
+
+            <button
+                type="button"
+                id="generate-button"
+                class="submit-button"
+            >
+
+                Gerar QR Code
+
+                <span>
+                    →
+                </span>
+
+            </button>
+
+
+            <!-- Área de resultado -->
+
+            <div
+                id="qr-result"
+                class="qr-result"
+                hidden
+            >
+
+                <h3>
+                    QR Code gerado
+                </h3>
+
+
+                <p id="qr-room-name"></p>
+
+
+                <div
+                    id="qrcode"
+                    class="qrcode"
+                ></div>
+
+
+                <p class="qr-url">
+                    O QR Code abrirá diretamente a sala
+                    selecionada.
+                </p>
+
+
+                <button
+                    type="button"
+                    id="download-button"
+                    class="refresh-button"
+                >
+                    Baixar QR Code
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <footer>
+
+            <p>
+                QR da Sala · Comunicação simples,
+                solução rápida.
+            </p>
+
+        </footer>
+
+    </main>
+
+
+    <!--
+        Biblioteca responsável pela geração do QR Code.
+        Utilizamos uma biblioteca client-side para que
+        a geração aconteça diretamente no navegador.
+    -->
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+    ></script>
+
+
+    <script src="js/gerar_qrcode.js"></script>
+
+</body>
+
+</html>
