@@ -135,6 +135,7 @@ qr-da-sala/
 ├── .gitignore
 ├── README.md
 └── LICENSE
+
 ```
 
 ---
@@ -237,33 +238,9 @@ Em atendimento
    Resolvido
 ```
 
----
 
-# ☁️ Evolução para Cloud
 
-A primeira versão será desenvolvida localmente para validar a ideia.
 
-Após o MVP, a aplicação poderá ser adaptada para uma arquitetura em nuvem.
-
-Possível arquitetura:
-
-```text
-              Usuário
-                 │
-                 ▼
-          CloudFront / S3
-                 │
-                 ▼
-           API Gateway
-                 │
-                 ▼
-              Lambda
-                 │
-                 ▼
-             DynamoDB
-```
-
-A infraestrutura poderá ser provisionada utilizando **Terraform**.
 
 ---
 
@@ -286,21 +263,6 @@ A infraestrutura poderá ser provisionada utilizando **Terraform**.
 
 O primeiro objetivo é construir uma versão funcional e pequena.
 
-### Semana 1
-
-* [ ] Criar estrutura do projeto
-* [ ] Criar banco de dados
-* [ ] Criar modelo de Sala
-* [ ] Criar modelo de Chamado
-* [ ] Criar API
-* [ ] Criar página da sala
-* [ ] Criar formulário de chamado
-* [ ] Criar dashboard
-* [ ] Implementar alteração de status
-* [ ] Gerar QR Code para uma sala
-* [ ] Realizar testes
-* [ ] Documentar
-* [ ] Subir no GitHub
 
 ---
 
@@ -343,14 +305,12 @@ O QR Code funciona como uma ponte entre o ambiente físico e um sistema digital,
 🟢 Frontend inicial: 100%
 🟢 Integração Front ↔ API: 100%
 🟢 QR Code: 100%
-🟡 Dashboard: próximo
-🔴 Deploy: depois
-🔴 AWS/Terraform: depois
-🔴 CI/CD: depois
+🟢 Dashboard: 100%
+🟢 Documentação 100%
 🔴 Observabilidade: depois
 ```
 # Autor 
-Dev Amanda Campos Ximenes
+Dev Júnior Amanda Campos Ximenes. 👩🏾‍💻
 
 # PRINT DA TELA INICIAL
 
@@ -358,7 +318,7 @@ Dev Amanda Campos Ximenes
 
 # QR CODE GERADO
 
-![QR Code gerado](frontend/print2.png)
+![QR Code gerado](frontend/print3.png)
 
 
 🚧 Projeto em desenvolvimento.
