@@ -4,10 +4,14 @@ Sistema web institucional para registrar problemas encontrados em salas e ambien
 
 Os usuários acessam o formulário de uma sala por meio de um QR Code e informam o problema em poucos segundos. Uma área administrativa permite cadastrar salas, consultar chamados, alterar o andamento das ocorrências e verificar conflitos de agendamento.
 
-**Versão atual:** MVP 0.2.0  
-**Backend:** FastAPI + SQLAlchemy  
-**Banco padrão:** SQLite  
-**Frontend:** HTML, CSS e JavaScript  
+**Versão atual:** MVP 0.2.0
+
+**Backend:** FastAPI + SQLAlchemy
+
+**Banco padrão:** PostgreSQL
+
+**Frontend:** HTML, CSS e JavaScript
+
 **Documentação da API:** Swagger/OpenAPI
 
 ---
@@ -24,7 +28,7 @@ Os usuários acessam o formulário de uma sala por meio de um QR Code e informam
 - [API](#api)
 - [Banco de dados](#banco-de-dados)
 - [Testes](#testes)
-- [Configuração PostgreSQL](#configuração-postgresql)
+- [Importar o banco SQLite existente](#importar-o-banco-sqlite-existente)
 - [Infraestrutura](#infraestrutura)
 - [Status do projeto](#status-do-projeto)
 - [Possíveis melhorias](#possíveis-melhorias)
@@ -103,7 +107,7 @@ Usuário no navegador
              | SQLAlchemy
              v
 +---------------------------+
-| Banco SQLite ou PostgreSQL|
+| Banco PostgreSQL |
 +---------------------------+
 ```
 
@@ -119,7 +123,7 @@ proj-qrcode/
 |-- backend/
 |   |-- app/
 |   |   |-- database/
-|   |   |   |-- connection.py       # conexão, sessão e migração SQLite
+|   |   |   |-- connection.py       # conexão PostgreSQL e sessões
 |   |   |
 |   |   |-- models/
 |   |   |   |-- sala.py             # entidade Sala
@@ -140,12 +144,18 @@ proj-qrcode/
 |   |   `-- main.py                 # inicialização do FastAPI e dos routers
 |   |
 |   |-- tests/
+|   |   |-- conftest.py
 |   |   |-- test_chamados.py
-|   |   `-- test_business_rules.py
+|   |   |-- test_business_rules.py
+|   |   `-- test_sqlite_migration.py
+|   |-- alembic/                     # migrações versionadas
+|   |-- scripts/
+|   |   `-- migrate_sqlite_to_postgres.py
+|   |-- alembic.ini
 |   |
 |   |-- .env.example
 |   |-- requirements.txt
-|   `-- qr_sala.db                  # banco SQLite padrão
+|   `-- qr_sala.db                  # SQLite legado preservado
 |
 |-- frontend/
 |   |-- index.html                  # formulário principal acessado pelo QR
@@ -175,8 +185,10 @@ proj-qrcode/
 
 ### Principais arquivos do backend
 
-- `app/main.py`: cria a aplicação, configura CORS, cria as tabelas e registra os endpoints.
+- `app/main.py`: cria a aplicação, configura CORS e registra os endpoints.
 - `app/database/connection.py`: lê `DATABASE_URL`, cria o engine SQLAlchemy e fornece sessões.
+- `alembic/`: mantém as migrações versionadas de esquema.
+- `scripts/migrate_sqlite_to_postgres.py`: importa dados SQLite sem apagar a origem.
 - `app/models/`: representa as tabelas persistidas.
 - `app/schemas/`: valida e define os dados enviados e recebidos pela API.
 - `app/routes/`: concentra as regras de negócio e os endpoints HTTP.
@@ -196,9 +208,9 @@ proj-qrcode/
 
 - Windows 10/11 ou outro sistema com PowerShell ou terminal.
 - Python 3.10 ou superior.
+- PostgreSQL instalado e ativo, com usuário autorizado a criar/acessar o banco.
 - Navegador moderno.
 - Git opcional para clonagem.
-- PostgreSQL opcional para o modo com banco externo.
 
 O projeto já pode possuir uma pasta `venv/` no ambiente local. Ainda assim, recomenda-se criar uma nova `venv` em instalações novas.
 
@@ -240,28 +252,38 @@ python -m pip install --upgrade pip
 python -m pip install -r backend\requirements.txt
 ```
 
-### 4. Configurar o banco
+### 4. Criar e configurar o banco PostgreSQL
 
-Para iniciar rapidamente, não é necessário criar um arquivo `.env`. Quando `DATABASE_URL` não estiver definida, o sistema utiliza SQLite em `backend/qr_sala.db`.
+Crie o banco no PowerShell (o comando pode solicitar a senha do usuário `postgres`):
 
-Os arquivos de configuração podem ser preparados com:
+```powershell
+psql -U postgres -h localhost -p 5432 -d postgres -c "CREATE DATABASE qr_sala;"
+```
+
+Copie o exemplo de configuração e edite a senha local em `backend\.env`:
 
 ```powershell
 Copy-Item backend\.env.example backend\.env
+notepad backend\.env
 ```
 
-Se quiser continuar usando SQLite, mantenha `DATABASE_URL` vazio ou não crie o arquivo `.env`.
+Use uma URL no formato abaixo. Codifique caracteres especiais da senha conforme a sintaxe de URL. O `.env` é ignorado pelo Git; não o compartilhe nem o versione.
 
-### 5. Iniciar o backend
+```env
+DATABASE_URL=postgresql+psycopg2://postgres:SUA_SENHA@localhost:5432/qr_sala
+```
 
-Em um terminal, entre na pasta do backend e execute o Uvicorn:
+### 5. Aplicar migrações e iniciar o backend
+
+Em um terminal, aplique as migrações do Alembic e inicie o Uvicorn:
 
 ```powershell
 cd backend
+..\venv\Scripts\python.exe -m alembic upgrade head
 ..\venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-Na primeira execução, o backend cria as tabelas automaticamente. A migração atual do SQLite também adiciona colunas novas usadas por salas e chamados em bancos antigos.
+O backend não cria nem altera tabelas automaticamente ao iniciar. Aplique as migrações antes da inicialização.
 
 ### 6. Iniciar o frontend
 
@@ -474,7 +496,21 @@ Exemplo:
 - `created_at`
 - `updated_at`
 
-O valor padrão usa SQLite. Os bancos de teste possuem nomes temporários e são criados durante os testes.
+O banco principal é PostgreSQL, configurado por `DATABASE_URL`. As tabelas `salas`, `chamados` e `agendamentos_sala` são criadas pela migração Alembic inicial. As chaves estrangeiras de chamados e agendamentos referenciam `salas.id`; os IDs são inteiros autoincrementais. As datas mantêm o tipo `timestamp without time zone` já usado pelo sistema.
+
+### Importar o banco SQLite existente
+
+O arquivo original `backend/qr_sala.db` é preservado. Antes de importar, faça uma cópia de segurança do SQLite e configure o PostgreSQL de destino vazio. A origem é aberta somente para leitura; o importador preserva IDs, chaves estrangeiras, valores e datas, confere as contagens e recusa um destino que já contenha registros. Ele não apaga nem atualiza dados existentes.
+
+Com `DATABASE_URL` configurada e o esquema vazio já criado pelas migrações:
+
+```powershell
+cd backend
+..\venv\Scripts\python.exe -m alembic upgrade head
+..\venv\Scripts\python.exe -m scripts.migrate_sqlite_to_postgres --sqlite .\qr_sala.db
+```
+
+Para outro arquivo de origem, passe o caminho em `--sqlite`. Revise as contagens exibidas e faça uma verificação funcional antes de apontar usuários para o novo banco. A migração não é automática; execução e validação do destino são manuais.
 
 ---
 
@@ -487,7 +523,7 @@ Os testes atuais cobrem:
 - atribuição automática do responsável pelo chamado;
 - mudanças de status de chamados.
 
-Execute a suíte a partir da raiz do projeto:
+Execute a suíte a partir da raiz do projeto. Sem `TEST_DATABASE_URL`, os testes criam um SQLite temporário isolado:
 
 ```powershell
 cd backend
@@ -501,23 +537,17 @@ cd backend
 python -m pytest -v
 ```
 
----
+Para testar contra um PostgreSQL isolado, crie um banco dedicado cujo nome inclua `test`, por exemplo `qr_sala_test`, e defina a variável antes de iniciar o pytest:
 
-## Configuração PostgreSQL
-
-Crie um banco e configure `backend/.env`:
-
-```env
-DATABASE_URL=postgresql://usuario:senha@localhost:5432/qr_sala
+```powershell
+psql -U postgres -h localhost -p 5432 -d postgres -c "CREATE DATABASE qr_sala_test;"
+$env:TEST_DATABASE_URL = "postgresql+psycopg2://postgres:SUA_SENHA@localhost:5432/qr_sala_test"
+cd backend
+..\venv\Scripts\python.exe -m pytest -v
+Remove-Item Env:TEST_DATABASE_URL
 ```
 
-Exemplo para uma instalação local padrão:
-
-```env
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/qr_sala
-```
-
-O projeto inclui `psycopg2-binary` no arquivo de requisitos. Reinicie o backend após alterar o banco.
+Os testes recriam as tabelas do banco especificado; nunca use o banco de desenvolvimento como `TEST_DATABASE_URL`.
 
 ---
 
@@ -551,7 +581,7 @@ Implementado:
 - geração de QR Codes;
 - API documentada;
 - testes automatizados;
-- suporte a SQLite e PostgreSQL.
+- PostgreSQL como banco padrão; SQLite preservado apenas como origem de importação e opção isolada de teste.
 
 Ainda não implementado:
 

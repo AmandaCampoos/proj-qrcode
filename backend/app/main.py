@@ -3,14 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.database.connection import Base, engine, migrate_sqlite_columns
-from app.models.agendamento import AgendamentoSala
-from app.models.chamado import Chamado
-from app.models.sala import Sala
 from app.routes import agendamentos, chamados, qrcodes, salas
-
-Base.metadata.create_all(bind=engine)
-migrate_sqlite_columns()
 
 app = FastAPI(
     title="QR da Sala API",
