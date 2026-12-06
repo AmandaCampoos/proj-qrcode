@@ -203,6 +203,11 @@ function renderizarChamados(chamados) {
                             "Não informada"}
                     </p>
 
+                    <p>
+                        <strong>Responsável:</strong>
+                        ${formatarResponsavel(chamado.responsavel)}
+                    </p>
+
                 </div>
 
 
@@ -456,6 +461,20 @@ function formatarData(data) {
         }
     );
 
+}
+
+
+/**
+ * Atualiza a apresentação dos responsáveis.
+ */
+function formatarResponsavel(responsavel) {
+    const responsavelMap = {
+        limpeza: "Limpeza",
+        ti: "Informática / TI",
+        manutencao: "Manutenção",
+        suporte: "Suporte geral",
+    };
+    return responsavelMap[responsavel] || responsavel || "Não definido";
 }
 
 

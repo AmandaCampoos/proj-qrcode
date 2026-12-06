@@ -1,76 +1,52 @@
-"""
-Ponto de entrada da aplicação FastAPI.
-
-Responsável pela inicialização da API, configuração dos middlewares
-e registro dos módulos de rotas da aplicação.
-"""
+"""Ponto de entrada da aplicação FastAPI."""
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.database.connection import Base, engine
-
-from app.models.sala import Sala
+from app.database.connection import Base, engine, migrate_sqlite_columns
+from app.models.agendamento import AgendamentoSala
 from app.models.chamado import Chamado
+from app.models.sala import Sala
+from app.routes import agendamentos, chamados, qrcodes, salas
 
-from app.routes import salas
-from app.routes import chamados
-from app.routes import qrcodes
-
-
-# Inicialização das estruturas persistidas durante o startup
-# da aplicação. O SQLite é utilizado no ambiente de MVP.
 Base.metadata.create_all(bind=engine)
-
+migrate_sqlite_columns()
 
 app = FastAPI(
     title="QR da Sala API",
-    description="API para registro e gerenciamento de problemas em salas.",
-    version="0.1.0"
+    description="API para registro e gerenciamento de problemas e agendamentos de salas.",
+    version="0.2.0",
 )
 
-
-# Permite a comunicação entre o frontend estático e a API
-# durante o desenvolvimento local.
-#
-# Em produção, a política deverá ser restringida aos domínios
-# autorizados da aplicação.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-
-# Registro dos módulos responsáveis pelos recursos da API.
 app.include_router(salas.router)
 app.include_router(chamados.router)
 app.include_router(qrcodes.router)
+app.include_router(agendamentos.router)
 
 
 @app.get("/")
 def home():
-    """
-    Endpoint de identificação da aplicação.
-    """
+    """Endpoint de identificação da aplicação."""
 
     return {
         "message": "QR da Sala API funcionando!",
-        "version": "0.1.0"
+        "version": "0.2.0",
     }
 
 
 @app.get("/health")
 def health_check():
-    """
-    Endpoint destinado a health checks e monitoramento da aplicação.
+    """Endpoint destinado a health checks e monitoramento da aplicação."""
 
-    A rota pode ser integrada posteriormente a mecanismos de
-    observabilidade e verificação de disponibilidade na infraestrutura.
-    """
-
-    return {
-        "status": "healthy"
-    }
+    return {"status": "healthy"}

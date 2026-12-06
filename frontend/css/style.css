@@ -1105,3 +1105,226 @@ RESPONSIVIDADE
     }
 
 }
+/* =========================================================
+   GESTÃO DE SALAS E AGENDAMENTOS
+   ========================================================= */
+.dashboard-nav {
+    display: flex;
+    gap: 4px;
+    width: 100%;
+    padding: 0 6%;
+    background: #ffffff;
+    border-bottom: 1px solid #e8edf3;
+}
+.dashboard-nav a {
+    padding: 13px 16px;
+    color: #64748b;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    border-bottom: 3px solid transparent;
+}
+.dashboard-nav a:hover,
+.dashboard-nav a.active {
+    color: #2563eb;
+    border-bottom-color: #2563eb;
+}
+.management-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 34px;
+}
+.management-form {
+    min-width: 0;
+}
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+.field-full {
+    grid-column: 1 / -1;
+}
+.field label {
+    color: #374151;
+    font-size: 13px;
+    font-weight: 700;
+}
+.field input,
+.field select,
+.field textarea,
+.description-container input {
+    width: 100%;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 11px 12px;
+    background: #ffffff;
+    color: #1f2937;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.description-container input:focus {
+    border-color: #2563eb;
+}
+.field textarea {
+    resize: vertical;
+}
+.management-form .submit-button {
+    margin-top: 16px;
+}
+.form-message {
+    margin-top: 12px;
+    padding: 11px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+}
+.form-message.success {
+    background: #f0fdf4;
+    color: #15803d;
+}
+.form-message.error {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+.rooms-section,
+.bookings-section {
+    margin-bottom: 34px;
+}
+.rooms-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+.room-card-management {
+    border: 1px solid #e7ebf0;
+    border-radius: 12px;
+    padding: 18px;
+    background: #fafbfd;
+}
+.room-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+.room-symbol {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #eff6ff;
+    font-size: 20px;
+}
+.room-status {
+    border-radius: 999px;
+    padding: 6px 9px;
+    font-size: 10px;
+    font-weight: 800;
+}
+.room-status.available {
+    background: #f0fdf4;
+    color: #15803d;
+}
+.room-status.busy {
+    background: #fff7ed;
+    color: #c2410c;
+}
+.room-card-management h3 {
+    margin: 0 0 5px;
+    color: #172033;
+    font-size: 16px;
+}
+.room-card-management p {
+    min-height: 38px;
+    margin: 0;
+    color: #718096;
+    font-size: 13px;
+}
+.room-meta {
+    display: flex;
+    gap: 12px;
+    margin: 14px 0;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+}
+.room-action {
+    width: 100%;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    padding: 9px;
+    background: #ffffff;
+    color: #2563eb;
+    font-weight: 700;
+    cursor: pointer;
+}
+.room-action:hover {
+    background: #2563eb;
+    color: #ffffff;
+}
+.bookings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.booking-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    border: 1px solid #e7ebf0;
+    border-radius: 11px;
+    padding: 16px;
+    background: #fafbfd;
+}
+.booking-date {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+.booking-item h3 {
+    margin: 5px 0;
+    color: #172033;
+    font-size: 15px;
+}
+.booking-item p {
+    margin: 0;
+    color: #718096;
+    font-size: 12px;
+}
+@media (max-width: 900px) {
+    .management-grid,
+    .rooms-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 650px) {
+    .dashboard-nav {
+        overflow-x: auto;
+    }
+    .dashboard-nav a {
+        white-space: nowrap;
+    }
+    .management-grid,
+    .rooms-grid,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    .booking-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

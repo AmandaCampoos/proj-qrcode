@@ -1,48 +1,29 @@
-"""
-Configuração da conexão com o banco de dados.
+"""Configuração da conexão com o banco de dados."""
 
-Neste primeiro MVP vamos utilizar SQLite porque:
-- é simples;
-- não exige servidor de banco;
-- facilita os testes locais;
-- permite desenvolver rapidamente.
+import os
 
-Posteriormente podemos trocar por PostgreSQL ou DynamoDB
-quando levarmos o projeto para a AWS.
-"""
-
-from sqlalchemy import create_engine
+from dotenv import load_dotenv
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-# Arquivo do banco que será criado dentro da pasta backend
-DATABASE_URL = "sqlite:///./qr_sala.db"
+load_dotenv()
 
-# Criação da engine do SQLAlchemy
-# check_same_thread=False é necessário para o SQLite funcionar
-# corretamente com o FastAPI.
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False}
-)
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./qr_sala.db")
 
-# Cria as sessões utilizadas para conversar com o banco
-SessionLocal = sessionmaker(
-    autocommit=False,
-    autoflush=False,
-    bind=engine
-)
+engine_kwargs = {}
 
-# Classe base utilizada pelos nossos modelos
+if DATABASE_URL.startswith("sqlite"):
+    engine_kwargs["connect_args"] = {"check_same_thread": False}
+
+engine = create_engine(DATABASE_URL, **engine_kwargs)
+
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
 Base = declarative_base()
 
 
 def get_db():
-    """
-    Cria uma sessão com o banco para cada requisição.
-
-    O yield permite que o FastAPI utilize a sessão
-    e depois a feche automaticamente.
-    """
+    """Cria uma sessão com o banco para cada requisição."""
 
     db = SessionLocal()
 
@@ -50,3 +31,31 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def migrate_sqlite_columns() -> None:
+    """Adiciona colunas novas em bancos SQLite criados por versões anteriores."""
+
+    if not DATABASE_URL.startswith("sqlite"):
+        return
+
+    inspector = inspect(engine)
+
+    with engine.begin() as connection:
+        if "salas" in inspector.get_table_names():
+            sala_columns = {column["name"] for column in inspector.get_columns("salas")}
+            migrations = {
+                "tipo": "ALTER TABLE salas ADD COLUMN tipo VARCHAR DEFAULT 'laboratorio' NOT NULL",
+                "capacidade": "ALTER TABLE salas ADD COLUMN capacidade INTEGER DEFAULT 0 NOT NULL",
+                "status": "ALTER TABLE salas ADD COLUMN status VARCHAR DEFAULT 'disponivel' NOT NULL",
+            }
+            for column_name, statement in migrations.items():
+                if column_name not in sala_columns:
+                    connection.execute(text(statement))
+
+        if "chamados" in inspector.get_table_names():
+            chamado_columns = {column["name"] for column in inspector.get_columns("chamados")}
+            if "responsavel" not in chamado_columns:
+                connection.execute(text(
+                    "ALTER TABLE chamados ADD COLUMN responsavel VARCHAR DEFAULT 'suporte' NOT NULL"
+                ))

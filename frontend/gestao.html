@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR da Sala | Gestão</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="dashboard-header">
+        <div class="dashboard-brand">
+            <div class="dashboard-logo">QR</div>
+            <div>
+                <h1>QR da Sala</h1>
+                <p>Gestão de espaços e agendamentos</p>
+            </div>
+        </div>
+        <nav class="dashboard-nav">
+            <a href="dashboard.html">Chamados</a>
+            <a class="active" href="gestao.html">Salas</a>
+            <a href="gerar_qrcode.html">QR Codes</a>
+        </nav>
+    </header>
+
+    <main class="dashboard-container">
+        <section class="dashboard-introduction">
+            <div>
+                <span class="dashboard-eyebrow">ADMINISTRAÇÃO</span>
+                <h2>Salas e laboratórios</h2>
+                <p>Cadastre ambientes e organize os horários de uso.</p>
+            </div>
+            <button id="btn-atualizar-salas" class="refresh-button">↻ Atualizar</button>
+        </section>
+
+        <section class="management-grid">
+            <article class="dashboard-section management-form">
+                <div class="section-header">
+                    <span class="dashboard-eyebrow">NOVO AMBIENTE</span>
+                    <h2>Cadastrar sala</h2>
+                </div>
+
+                <form id="form-sala">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="nome-sala">Nome da sala</label>
+                            <input id="nome-sala" required placeholder="Ex.: Laboratório de TI 1">
+                        </div>
+                        <div class="field">
+                            <label for="bloco-sala">Bloco</label>
+                            <input id="bloco-sala" placeholder="Ex.: Bloco B">
+                        </div>
+                        <div class="field">
+                            <label for="tipo-sala">Tipo</label>
+                            <select id="tipo-sala">
+                                <option value="laboratorio">Laboratório</option>
+                                <option value="sala_aula">Sala de aula</option>
+                                <option value="auditorio">Auditório</option>
+                                <option value="laboratorio_rede">Laboratório de redes</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="capacidade-sala">Capacidade</label>
+                            <input id="capacidade-sala" type="number" min="0" value="30">
+                        </div>
+                        <div class="field field-full">
+                            <label for="descricao-sala">Descrição</label>
+                            <textarea id="descricao-sala" rows="3" placeholder="Equipamentos, observações ou localização..."></textarea>
+                        </div>
+                        <div class="field field-full">
+                            <label for="qr-sala">Código do QR</label>
+                            <input id="qr-sala" required placeholder="Ex.: lab-ti-01">
+                        </div>
+                    </div>
+                    <button class="submit-button" type="submit">Cadastrar sala</button>
+                    <div id="mensagem-sala" class="form-message" hidden></div>
+                </form>
+            </article>
+
+            <article class="dashboard-section management-form">
+                <div class="section-header">
+                    <span class="dashboard-eyebrow">RESERVA</span>
+                    <h2>Agendar sala</h2>
+                </div>
+
+                <form id="form-agendamento">
+                    <div class="form-grid">
+                        <div class="field field-full">
+                            <label for="agendamento-sala">Sala</label>
+                            <select id="agendamento-sala" required></select>
+                        </div>
+                        <div class="field field-full">
+                            <label for="titulo-agendamento">Título</label>
+                            <input id="titulo-agendamento" required placeholder="Ex.: Aula de Redes">
+                        </div>
+                        <div class="field">
+                            <label for="inicio-agendamento">Início</label>
+                            <input id="inicio-agendamento" type="datetime-local" required>
+                        </div>
+                        <div class="field">
+                            <label for="fim-agendamento">Fim</label>
+                            <input id="fim-agendamento" type="datetime-local" required>
+                        </div>
+                        <div class="field field-full">
+                            <label for="descricao-agendamento">Descrição</label>
+                            <textarea id="descricao-agendamento" rows="3" placeholder="Turma, professor ou finalidade..."></textarea>
+                        </div>
+                    </div>
+                    <button class="submit-button" type="submit">Verificar e agendar</button>
+                    <div id="mensagem-agendamento" class="form-message" hidden></div>
+                </form>
+            </article>
+        </section>
+
+        <section class="dashboard-section rooms-section">
+            <div class="section-header">
+                <div>
+                    <span class="dashboard-eyebrow">DISPONIBILIDADE</span>
+                    <h2>Ambientes cadastrados</h2>
+                    <p>Consulte os horários ocupados e o estado atual das salas.</p>
+                </div>
+            </div>
+            <div id="lista-salas" class="rooms-grid">
+                <div class="dashboard-message">Carregando salas...</div>
+            </div>
+        </section>
+
+        <section class="dashboard-section bookings-section">
+            <div class="section-header">
+                <div>
+                    <span class="dashboard-eyebrow">AGENDA</span>
+                    <h2>Próximos agendamentos</h2>
+                </div>
+            </div>
+            <div id="lista-agendamentos" class="bookings-list"></div>
+        </section>
+    </main>
+
+    <footer class="dashboard-footer">
+        <span>QR da Sala</span>
+        <span>Sistema de gestão institucional</span>
+    </footer>
+
+    <script src="js/gestao.js"></script>
+</body>
+</html>
